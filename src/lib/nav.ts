@@ -24,6 +24,10 @@ export interface ModuleDef {
   phase: number;
   /** Implemented and usable now. */
   live: boolean;
+  /** Not a full screen yet, but part of it already works behind the scenes. */
+  partial?: boolean;
+  /** What already works behind the scenes (English; Portuguese lives in i18n/messages.ts). */
+  note?: string;
   summary: string;
   capabilities: string[];
   /** External access this module will need (requested only when its phase starts). */
@@ -117,6 +121,7 @@ export const MODULES: ModuleDef[] = [
     icon: FileText,
     phase: 6,
     live: false,
+    partial: true,
     summary: "Mobile-first, original, compliant pages with affiliate disclosure.",
     capabilities: [
       "Original content, verifiable claims, no fake testimonials",
@@ -124,6 +129,7 @@ export const MODULES: ModuleDef[] = [
       "English first, multi-language ready",
     ],
     dependencies: ["Domain for published pages"],
+    note: "Already works behind the scenes: the public page (/p/name) and the offer button that records every click. The editor to create and publish pages here is still missing.",
   },
   {
     slug: "campaign-manager",
@@ -141,9 +147,15 @@ export const MODULES: ModuleDef[] = [
     icon: Target,
     phase: 8,
     live: false,
-    summary: "Official Google Ads API connection: OAuth2, sync, rate-limit and error handling.",
-    capabilities: ["Account linking via OAuth2", "Daily performance sync into the metrics ledger"],
-    dependencies: ["Google Ads developer token (Basic access approval)", "OAuth client ID/secret", "Ads account"],
+    partial: true,
+    summary: "Official Google Ads API connection: service-account sign-in, daily results sync and error handling.",
+    capabilities: [
+      "Connect and test in Settings > Google Ads (already works)",
+      "Daily spend, clicks and impressions on the Executive Dashboard (already works)",
+      "Campaign creation and management, always through the Approval Center (coming soon)",
+    ],
+    dependencies: [],
+    note: "The Google Ads connection is active. It is set up and tested in Settings > Google Ads.",
   },
   {
     slug: "sales-tracking",
@@ -151,6 +163,7 @@ export const MODULES: ModuleDef[] = [
     icon: Gauge,
     phase: 7,
     live: false,
+    partial: true,
     summary: "Click IDs, GCLID, UTMs and postbacks, with de-duplicated sale lifecycle events.",
     capabilities: [
       "Visit → offer click → pending → approved / refunded / chargeback",
@@ -158,6 +171,7 @@ export const MODULES: ModuleDef[] = [
       "Offline conversion upload to Google Ads",
     ],
     dependencies: ["Platform postback/IPN configuration"],
+    note: "Already works behind the scenes: ClickBank sales, refunds and chargebacks arrive on their own, and every click on the sales page is recorded. The dedicated screen is still missing.",
   },
   {
     slug: "profit-intelligence",
@@ -168,6 +182,7 @@ export const MODULES: ModuleDef[] = [
     summary: "Confirmed profit by product, platform, campaign, keyword, country and device.",
     capabilities: ["Pending vs approved vs reversed revenue", "USD originals with BRL view at a dated rate"],
     dependencies: ["Sales tracking data"],
+    note: "The profit summary already appears on the Executive Dashboard.",
   },
   {
     slug: "ai-agent",

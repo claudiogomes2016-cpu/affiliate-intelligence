@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
+import { parseLocale } from "@/lib/i18n/messages";
 
 export const metadata: Metadata = {
   title: { default: "Affiliate Intelligence", template: "%s · Affiliate Intelligence" },
@@ -18,9 +19,11 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const theme = (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
+  const jar = await cookies();
+  const theme = jar.get("theme")?.value === "light" ? "light" : "dark";
+  const locale = parseLocale(jar.get("locale")?.value);
   return (
-    <html lang="en" translate="no" className="notranslate" data-theme={theme}>
+    <html lang={locale} translate="no" className="notranslate" data-theme={theme}>
       <body className="min-h-screen">{children}</body>
     </html>
   );
