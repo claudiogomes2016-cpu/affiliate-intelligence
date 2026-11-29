@@ -15,6 +15,7 @@ import {
   listClientAccounts,
   type ClientAccount,
 } from "@/integrations/google-ads/client";
+import { syncWorkspace } from "@/server/google-ads-sync";
 import type { FormState } from "./auth";
 
 export interface AdsState extends FormState {
@@ -127,5 +128,29 @@ export async function testGoogleAdsConnection(): Promise<AdsState> {
     }
   } catch (e) {
     return failure(e, "google-ads.test");
+  }
+}
+
+/** Reads the last 30 days of results now, instead of waiting for the daily job. */
+export async function syncGoogleAdsNow(): Promise<AdsState> {
+  try {
+    const ctx = await requireAdmin();
+    const r = await syncWorkspace(ctx.workspace.id, 30);
+    revalidatePath("/settings");
+    revalidatePath("/dashboard");
+    if (r.error) return { error: r.error };
+    const synced = r.accounts.filter((a) => a.synced).length;
+    const failed = r.accounts.filter((a) => a.error && !a.error.endsWith("skipped."));
+    if (failed.length > 0) {
+      return { error: `${failed.length} account(s) failed: ${failed.map((a) => `${formatCustomerId(a.id)} (${a.error})`).join("; ")}` };
+    }
+    return {
+      message:
+        r.totalRows === 0
+          ? `Read ${synced} account(s). No campaign results in the last 30 days yet: that is expected until the first campaign runs.`
+          : `Read ${synced} account(s): ${r.totalRows} daily result row(s) saved. The dashboard is up to date.`,
+    };
+  } catch (e) {
+    return failure(e, "google-ads.sync");
   }
 }

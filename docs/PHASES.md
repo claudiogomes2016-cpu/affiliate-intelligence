@@ -63,6 +63,19 @@
   (Google requires them before a page is used in ads), the Traffic Quality screen, and the comparison between Google Ads
   clicks and real visits (needs the Google Ads API, Phase 8).
 
+## Google Ads daily results
+
+- **Connection:** service account (Settings > Google Ads), see `docs/GOOGLE_ADS_SETUP.md`.
+- **Sync:** `/api/cron/google-ads` (Vercel Cron, 09:47 UTC daily) reads the last 7 days of every active account under the
+  manager account; **Settings > Google Ads > Sync now** reads 30 days on demand. Read-only: nothing in Google Ads is changed.
+- **Storage:** one row per campaign x day x device in `daily_metrics` through `ingest_google_ads_metrics()` (idempotent: a
+  re-read replaces the day, which Google revises). Cost is stored in USD plus the original amount, currency and the rate used.
+- **Currency:** USD accounts as is; BRL accounts divided by the latest stored rate on or before each day (weekends use
+  Friday). Other currencies are refused with a message instead of storing a wrong number.
+- **Dashboard:** spend, clicks, CPC, CTR, ROAS and profit by campaign / device now fill in from real data.
+- **Not yet:** by country, keyword, age and hour (the table supports them; the queries come next), creating campaigns
+  (always through the Approval Center, created paused).
+
 ## Known follow-ups
 
 - `zod` 3.x advisory GHSA-mrhx-c7xc-m3w5 (memory exhaustion on oversized constrained

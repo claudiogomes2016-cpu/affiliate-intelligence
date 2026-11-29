@@ -138,3 +138,31 @@ export async function listClientAccounts(
       : [];
   });
 }
+
+/**
+ * Runs a GAQL query and follows result pages. The REST search method rejects `pageSize`,
+ * so only `pageToken` is sent.
+ */
+export async function searchAll<T>(
+  auth: AdsAuth,
+  customerId: string,
+  query: string,
+  version = DEFAULT_API_VERSION,
+  fetchImpl: typeof fetch = fetch,
+): Promise<T[]> {
+  const out: T[] = [];
+  let pageToken: string | undefined;
+  for (let page = 0; page < 200; page++) {
+    const body = await request<{ results?: T[]; nextPageToken?: string }>(
+      auth,
+      version,
+      `/customers/${digitsOnly(customerId)}/googleAds:search`,
+      { method: "POST", body: pageToken ? { query, pageToken } : { query } },
+      fetchImpl,
+    );
+    out.push(...(body.results ?? []));
+    if (!body.nextPageToken) return out;
+    pageToken = body.nextPageToken;
+  }
+  throw new GoogleAdsError("Google returned too many result pages.", "TOO_MANY_PAGES", 0);
+}
