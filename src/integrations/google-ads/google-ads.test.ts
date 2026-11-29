@@ -83,6 +83,10 @@ describe("Google Ads client", () => {
     expect(accounts).toEqual([{ id: "8944664721", name: "Conta 1", currency: "BRL", status: "ENABLED", isManager: false }]);
     expect(calls[0]!.url).toBe("https://googleads.googleapis.com/v26/customers/5113085247/googleAds:search");
     expect((calls[0]!.init.headers as Record<string, string>)["login-customer-id"]).toBe("5113085247");
+    // Regression: Google answers PAGE_SIZE_NOT_SUPPORTED when the search body carries a pageSize.
+    const sent = JSON.parse(String(calls[0]!.init.body)) as Record<string, unknown>;
+    expect(Object.keys(sent)).toEqual(["query"]);
+    expect(sent.query).toMatch(/FROM customer_client/);
   });
   it("sends a developer token only when one is set", async () => {
     const { f, calls } = ok({ resourceNames: [] });
