@@ -22,6 +22,7 @@ limits (all zero, automation off) and platform connection slots.
 | `NEXT_PUBLIC_SITE_URL` | public | e.g. `https://app.example.com` |
 | `SUPABASE_SERVICE_ROLE_KEY` | **server only** | Used by cron/webhooks. Never prefix with `NEXT_PUBLIC_` |
 | `CRON_SECRET` | **server only** | ≥ 16 random chars. Vercel sends it to cron routes |
+| `TRAFFIC_HASH_SALT` | **server only**, optional | Key for hashing visitor IPs. Defaults to the service key |
 
 ## 3. Vercel
 
