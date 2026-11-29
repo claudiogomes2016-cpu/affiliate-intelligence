@@ -76,6 +76,15 @@
 - **Not yet:** by country, keyword, age and hour (the table supports them; the queries come next), creating campaigns
   (always through the Approval Center, created paused).
 
+## Interface language
+
+- Portuguese (Brazil) is the default; English stays available. The **PT / EN** switch in the top bar sets a `locale` cookie.
+- Done: menu, top bar, module screens (`src/lib/i18n/messages.ts`, tested so every module has both languages).
+- **Still English:** Executive Dashboard, Approval Center, Settings, sign-in pages, charts and the messages shown after saving
+  a form. They are translated next, screen by screen, with the same dictionary.
+- Browser auto-translation stays **blocked** (`translate="no"`) until the whole interface is in Portuguese: it made the
+  app crash when a button changed its text. After that it is no longer needed.
+
 ## Known follow-ups
 
 - `zod` 3.x advisory GHSA-mrhx-c7xc-m3w5 (memory exhaustion on oversized constrained
