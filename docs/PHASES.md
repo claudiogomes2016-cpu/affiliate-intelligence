@@ -45,6 +45,24 @@
 - **Limitation:** a refund of a *rebill* is matched to the original receipt. Order-level
   reconciliation through the Orders API comes once a real key confirms the response format.
 
+## Traffic tracking v0 (start of Phases 6-7)
+
+- **Public pre-sell page** `/p/<slug>`: renders a *published* `landing_pages` row (plain text only, mobile-first,
+  affiliate disclosure on top). Every visitor gets the same page; robots are only labelled in our data, never cloaked.
+  Google's AdsBot is served exactly like a person.
+- **Offer button** `/out/<slug>?cid=...`: records the click, then redirects (302) to the product's affiliate link with
+  `unique_aff_sub1=<click id>` (ClickBank's parameter for one-per-click values). The sale notification returns that id,
+  which is how a sale is tied to its click.
+- **Robot labelling** (`clicks.is_suspected_bot` + `bot_reason`): crawlers and automation by user agent, visits with no
+  user agent, bursts of 8+ visits per minute from one network, and offer clicks that never had a visit. Labels feed
+  `traffic_quality_summary()` (visits, bot share and offer-click rate by country and device).
+- **Privacy:** no raw IP is stored, only a keyed hash (`TRAFFIC_HASH_SALT`, optional: falls back to the service key).
+- **Tests:** unit tests for the classifier, link builder and hashing; DB tests for the summary, unique published slug
+  and isolation; an end-to-end run against a local database with a browser-like client.
+- **Not yet built:** the page editor (pages are created through the database for now), privacy / terms / contact pages
+  (Google requires them before a page is used in ads), the Traffic Quality screen, and the comparison between Google Ads
+  clicks and real visits (needs the Google Ads API, Phase 8).
+
 ## Known follow-ups
 
 - `zod` 3.x advisory GHSA-mrhx-c7xc-m3w5 (memory exhaustion on oversized constrained
