@@ -116,7 +116,10 @@ export interface ClientAccount {
   isManager: boolean;
 }
 
-/** Accounts directly under a manager account (level 1). */
+/**
+ * Accounts directly under a manager account (level 1).
+ * No `pageSize`: the REST search method rejects it (PAGE_SIZE_NOT_SUPPORTED); Google fixes the page size.
+ */
 export async function listClientAccounts(
   auth: AdsAuth & { loginCustomerId: string },
   version = DEFAULT_API_VERSION,
@@ -127,7 +130,7 @@ export async function listClientAccounts(
     "customer_client.status, customer_client.manager FROM customer_client WHERE customer_client.level = 1";
   const body = await request<{
     results?: { customerClient?: { id?: string; descriptiveName?: string; currencyCode?: string; status?: string; manager?: boolean } }[];
-  }>(auth, version, `/customers/${digitsOnly(auth.loginCustomerId)}/googleAds:search`, { method: "POST", body: { query, pageSize: 100 } }, fetchImpl);
+  }>(auth, version, `/customers/${digitsOnly(auth.loginCustomerId)}/googleAds:search`, { method: "POST", body: { query } }, fetchImpl);
   return (body.results ?? []).flatMap((r) => {
     const c = r.customerClient;
     return c?.id
