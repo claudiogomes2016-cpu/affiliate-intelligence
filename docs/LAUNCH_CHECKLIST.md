@@ -34,8 +34,8 @@ Living document. Owner of each step in brackets: **[Claudio]** or **[Claude]**. 
 ## D. Connect Google Ads (so the system can read results and, with approval, run campaigns)
 - [ ] **[Claudio]** Follow `docs/GOOGLE_ADS_SETUP.md` (Cloud project, enable the API, Explorer access, service account key,
       add the service account to the MCC) and paste the key in Settings > Google Ads.
-- [ ] **[Claude]** Read daily results into the dashboard (converted from BRL to USD with the stored rate), then campaign
-      creation behind the Approval Center.
+- [x] **[Claude]** Daily results read into the dashboard (converted from BRL to USD with the stored rate).
+- [ ] **[Claude]** Campaign creation behind the Approval Center (always created paused).
 
 ## Campaign settings that protect the budget
 - Location option "Presence" (people physically in the chosen countries), not "Presence or interest".

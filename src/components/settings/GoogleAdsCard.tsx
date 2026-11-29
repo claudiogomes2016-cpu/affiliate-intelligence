@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { Badge } from "@/components/ui/primitives";
 import { Field, FormMessage, SubmitButton, inputClass } from "@/components/ui/form";
-import { saveGoogleAdsKey, testGoogleAdsConnection, type AdsState } from "@/server/actions/google-ads";
+import { saveGoogleAdsKey, syncGoogleAdsNow, testGoogleAdsConnection, type AdsState } from "@/server/actions/google-ads";
 import { formatCustomerId } from "@/integrations/google-ads/client";
 
 export interface GoogleAdsCardProps {
@@ -20,6 +20,7 @@ const when = (s: string | null) => (s ? new Date(s).toISOString().slice(0, 16).r
 export function GoogleAdsCard(p: GoogleAdsCardProps) {
   const [saveState, save] = useActionState<AdsState, FormData>(saveGoogleAdsKey, {});
   const [testState, test] = useActionState<AdsState>(testGoogleAdsConnection, {});
+  const [syncState, sync] = useActionState<AdsState>(syncGoogleAdsNow, {});
   const accounts = testState.accounts ?? saveState.accounts;
 
   return (
@@ -96,6 +97,20 @@ export function GoogleAdsCard(p: GoogleAdsCardProps) {
         {accounts && accounts.length === 0 && (
           <p className="mt-3 text-xs text-muted">Connected, but no accounts are linked under this manager account yet. Accept the link requests in each account.</p>
         )}
+      </section>
+
+      <section>
+        <h3 className="text-sm font-semibold text-ink">3 · Daily results</h3>
+        <p className="mt-1 text-xs text-muted">
+          Every morning the system reads spend, clicks and impressions of each campaign (read-only), converts to USD with the stored rate and
+          updates the dashboard. Use the button to read the last 30 days now.
+        </p>
+        <form action={sync} className="mt-2 flex flex-wrap items-center gap-3">
+          <SubmitButton variant="ghost" disabled={!p.canEdit || !p.serviceAccountEmail}>
+            Sync now
+          </SubmitButton>
+          <FormMessage state={syncState} />
+        </form>
       </section>
     </div>
   );
