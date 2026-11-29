@@ -17,7 +17,7 @@ Living document. Owner of each step in brackets: **[Claudio]** or **[Claude]**. 
 - [ ] **[Claudio]** Keyword Planner screenshots for the chosen offer (volume and CPC range) until the Google Ads API is connected.
 
 ## B. Page
-- [ ] **[Claudio]** Merge the traffic-tracking pull request (pre-sell page and offer button).
+- [x] Traffic-tracking pull request merged (pre-sell page and offer button). Claude now merges its own pull requests (authorized by Claudio).
 - [ ] **[Claudio]** Send: public contact e-mail for the site (not a work address) and the site name to show.
 - [ ] **[Claude]** Write the original page content (honest review, who it is for and who it is not for). Google rejects pages that only forward to the offer.
 - [ ] **[Claude]** Write the privacy, terms and contact pages (Claudio to have them reviewed by a lawyer or accountant).
@@ -30,6 +30,12 @@ Living document. Owner of each step in brackets: **[Claudio]** or **[Claude]**. 
 - [ ] **[Claudio]** Confirm ClickBank payment and tax details (W-8BEN) for nickname abundcon26.
 - [ ] **[Claude]** Campaign on paper: structure, exact/phrase keywords, negatives, ad copy, location settings, budget and cut rules.
 - [ ] **[Claudio]** Create the campaign from that script, left PAUSED. **[Claude]** reviews it from screenshots. **[Claudio]** activates.
+
+## D. Connect Google Ads (so the system can read results and, with approval, run campaigns)
+- [ ] **[Claudio]** Follow `docs/GOOGLE_ADS_SETUP.md` (Cloud project, enable the API, Explorer access, service account key,
+      add the service account to the MCC) and paste the key in Settings > Google Ads.
+- [ ] **[Claude]** Read daily results into the dashboard (converted from BRL to USD with the stored rate), then campaign
+      creation behind the Approval Center.
 
 ## Campaign settings that protect the budget
 - Location option "Presence" (people physically in the chosen countries), not "Presence or interest".

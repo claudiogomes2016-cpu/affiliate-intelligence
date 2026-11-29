@@ -3,6 +3,7 @@ import { z } from "zod";
 import { headers } from "next/headers";
 import { Badge, Card, PageHeader } from "@/components/ui/primitives";
 import { ClickBankCard } from "@/components/settings/ClickBankCard";
+import { GoogleAdsCard } from "@/components/settings/GoogleAdsCard";
 import { LimitsForm, WorkspaceForm, type LimitsValues } from "@/components/settings/Forms";
 import { requireContext, roleAtLeast } from "@/server/context";
 import { getLatestFx } from "@/server/dashboard";
@@ -50,7 +51,7 @@ export default async function SettingsPage() {
       .single(),
     ctx.supabase
       .from("platform_connections")
-      .select("platform, status, last_sync_at, last_error, webhook_token, account_nickname, verified_at, last_event_at")
+      .select("platform, status, last_sync_at, last_error, webhook_token, account_nickname, account_label, verified_at, last_event_at")
       .eq("workspace_id", ctx.workspace.id)
       .order("platform"),
     getLatestFx(ctx),
@@ -64,6 +65,8 @@ export default async function SettingsPage() {
   const secrets = (secretsRes.data ?? []) as { platform: string; name: string; hint: string }[];
   const hint = (name: string) => secrets.find((x) => x.platform === "clickbank" && x.name === name)?.hint ?? null;
   const cb = (connRes.data ?? []).find((c) => c.platform === "clickbank");
+  const ga = (connRes.data ?? []).find((c) => c.platform === "google_ads");
+  const gaEmail = secrets.find((x) => x.platform === "google_ads" && x.name === "google_service_account")?.hint ?? null;
   const { updated_at, ...values } = limits;
 
   return (
@@ -97,9 +100,22 @@ export default async function SettingsPage() {
           </Card>
         )}
 
+        {ga && (
+          <Card title="Google Ads" subtitle="Lets the system read results and, once you approve, manage campaigns. The key is stored server-side only.">
+            <GoogleAdsCard
+              canEdit={canEdit}
+              status={String(ga.status)}
+              managerId={ga.account_label}
+              serviceAccountEmail={gaEmail}
+              verifiedAt={ga.verified_at}
+              lastError={ga.last_error}
+            />
+          </Card>
+        )}
+
         <Card title="Other platforms" subtitle="Credentials are stored server-side only, never in the browser.">
           <ul className="divide-y divide-line">
-            {(connRes.data ?? []).filter((c) => c.platform !== "clickbank").map((c) => (
+            {(connRes.data ?? []).filter((c) => c.platform !== "clickbank" && c.platform !== "google_ads").map((c) => (
               <li key={c.platform} className="flex items-center justify-between gap-3 py-3">
                 <div>
                   <p className="text-sm font-medium text-ink">{PLATFORM_LABEL[c.platform] ?? c.platform}</p>
@@ -110,13 +126,6 @@ export default async function SettingsPage() {
                 </Badge>
               </li>
             ))}
-            <li className="flex items-center justify-between gap-3 py-3">
-              <div>
-                <p className="text-sm font-medium text-ink">Google Ads</p>
-                <p className="text-xs text-muted">Phase 8 · OAuth2 + developer token</p>
-              </div>
-              <Badge>not configured</Badge>
-            </li>
           </ul>
         </Card>
 
