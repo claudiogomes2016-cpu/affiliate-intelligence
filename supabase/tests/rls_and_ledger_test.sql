@@ -19,7 +19,7 @@ do $$
 begin
   assert (select count(*) from workspaces) = 3, 'bootstrap: one workspace per user';
   assert (select count(*) from financial_limits) = 3, 'bootstrap: limits row per workspace';
-  assert (select count(*) from platform_connections) = 9, 'bootstrap: 3 platform slots per workspace';
+  assert (select count(*) from platform_connections) = 12, 'bootstrap: 4 platform slots per workspace';
   assert (select role from workspace_members where user_id = '00000000-0000-0000-0000-00000000000a') = 'owner';
   assert (select full_name from profiles where id = '00000000-0000-0000-0000-00000000000a') = 'Alice';
   assert (select auto_optimization_enabled or auto_pause_enabled from financial_limits limit 1) = false,
