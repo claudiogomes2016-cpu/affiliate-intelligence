@@ -50,7 +50,7 @@ export const MODULES: ModuleDef[] = [
     title: "Product Radar",
     icon: Radar,
     phase: 4,
-    live: false,
+    live: true,
     summary: "Finds, scores (0–100) and ranks affiliate products with an explained rationale.",
     capabilities: [
       "Catalogue from ClickBank and Digistore24 (official APIs / exports) plus manual entry",
